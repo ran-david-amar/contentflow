@@ -1,0 +1,13 @@
+{
+  "name": "contentflow-webapp",
+  "version": "0.1.0",
+  "description": "ContentFlow - AI Content Repurposer Web App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

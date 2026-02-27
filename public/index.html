@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentFlow — AI Content Repurposer</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #14141f;
+    --surface2: #1e1e2e;
+    --border: #2a2a3e;
+    --text: #e0e0ee;
+    --text2: #8888aa;
+    --accent: #6c5ce7;
+    --accent2: #a29bfe;
+    --success: #00b894;
+    --danger: #e17055;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Nav */
+  nav { padding: 1rem 2rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 1.4rem; font-weight: 700; }
+  .logo span { color: var(--accent); }
+
+  /* Layout */
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+  h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+  .subtitle { color: var(--text2); margin-bottom: 2rem; font-size: 1.1rem; }
+
+  /* Form */
+  .form-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .form-section h2 { font-size: 1rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+  
+  textarea { width: 100%; min-height: 200px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; color: var(--text); font-size: 0.95rem; resize: vertical; font-family: inherit; }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  textarea::placeholder { color: var(--text2); }
+
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 200px; }
+
+  label { display: block; color: var(--text2); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  select, input[type="text"], input[type="password"] {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.7rem 1rem; color: var(--text); font-size: 0.95rem;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--accent); }
+
+  /* Checkboxes */
+  .platforms { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .platform-tag { display: flex; align-items: center; gap: 0.4rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 0.5rem 1rem; cursor: pointer; transition: all 0.2s; user-select: none; }
+  .platform-tag:hover { border-color: var(--accent); }
+  .platform-tag.active { border-color: var(--accent); background: rgba(108,92,231,0.15); }
+  .platform-tag input { display: none; }
+
+  /* YouTube input */
+  .yt-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .yt-row input { flex: 1; }
+  .btn-sm { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 1.2rem; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .btn-sm:hover { border-color: var(--accent); }
+
+  /* Generate Button */
+  .generate-btn { width: 100%; padding: 1rem; font-size: 1.1rem; font-weight: 600; background: var(--accent); color: white; border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+  .generate-btn:hover { background: var(--accent2); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Results */
+  .results { margin-top: 2rem; }
+  .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }
+  .result-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .result-header h3 { font-size: 1rem; }
+  .copy-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.8rem; color: var(--text2); cursor: pointer; font-size: 0.8rem; }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .result-body { padding: 1.5rem; white-space: pre-wrap; font-size: 0.9rem; line-height: 1.6; max-height: 500px; overflow-y: auto; }
+
+  /* Status */
+  .status { text-align: center; padding: 2rem; color: var(--text2); }
+  .status.error { color: var(--danger); }
+  .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 0.5rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { padding: 1rem; }
+    h1 { font-size: 1.5rem; }
+    .row { flex-direction: column; }
+  }
+
+  /* API key toggle */
+  .api-toggle { font-size: 0.8rem; color: var(--text2); cursor: pointer; margin-top: 0.5rem; }
+  .api-toggle:hover { color: var(--accent); }
+  .hidden { display: none; }
+
+  /* Markdown rendering basics */
+  .result-body h1, .result-body h2, .result-body h3 { margin: 1rem 0 0.5rem; }
+  .result-body strong { color: var(--accent2); }
+  .result-body hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Content<span>Flow</span> ✦</div>
+  <div style="color: var(--text2); font-size: 0.85rem;">AI Content Repurposer</div>
+</nav>
+
+<div class="container">
+  <h1>Turn any content into social media gold</h1>
+  <p class="subtitle">Paste text, a transcript, or a YouTube URL → get Twitter threads, LinkedIn posts, newsletters, and shareable quotes.</p>
+
+  <!-- YouTube Fetch -->
+  <div class="form-section">
+    <h2>📺 Import from YouTube (optional)</h2>
+    <div class="yt-row">
+      <input type="text" id="ytUrl" placeholder="https://youtube.com/watch?v=...">
+      <button class="btn-sm" onclick="fetchTranscript()">Fetch Transcript</button>
+    </div>
+    <div id="ytStatus" style="font-size: 0.85rem; color: var(--text2);"></div>
+  </div>
+
+  <!-- Input -->
+  <div class="form-section">
+    <h2>📝 Your Content</h2>
+    <textarea id="inputText" placeholder="Paste your transcript, blog post, essay, talk notes, or any long-form content here...&#10;&#10;Minimum 50 characters. Works best with 500+ words."></textarea>
+  </div>
+
+  <!-- Options -->
+  <div class="form-section">
+    <h2>⚙️ Options</h2>
+    <div style="margin-bottom: 1rem;">
+      <label>Output Platforms</label>
+      <div class="platforms">
+        <label class="platform-tag active"><input type="checkbox" value="twitter" checked> 🐦 Twitter Threads</label>
+        <label class="platform-tag active"><input type="checkbox" value="linkedin" checked> 💼 LinkedIn Posts</label>
+        <label class="platform-tag active"><input type="checkbox" value="newsletter" checked> 📧 Newsletter</label>
+        <label class="platform-tag active"><input type="checkbox" value="quotes" checked> 💎 Quotes & Hooks</label>
+        <label class="platform-tag"><input type="checkbox" value="calendar"> 📅 30-Day Calendar</label>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Tone</label>
+        <select id="tone">
+          <option value="explorer">🧭 Explorer (philosophical, curious)</option>
+          <option value="professional">💼 Professional (authoritative)</option>
+          <option value="casual">😊 Casual (conversational)</option>
+          <option value="provocative">🔥 Provocative (bold, contrarian)</option>
+        </select>
+      </div>
+      <div>
+        <label>Provider</label>
+        <select id="provider">
+          <option value="openai">OpenAI (GPT-4o-mini)</option>
+          <option value="anthropic">Anthropic (Claude)</option>
+        </select>
+      </div>
+    </div>
+    <div class="api-toggle" onclick="document.getElementById('apiKeySection').classList.toggle('hidden')">🔑 Use your own API key (optional)</div>
+    <div id="apiKeySection" class="hidden" style="margin-top: 0.5rem;">
+      <input type="password" id="apiKey" placeholder="sk-... or sk-ant-...">
+    </div>
+  </div>
+
+  <button class="generate-btn" id="generateBtn" onclick="generate()">✨ Generate Content</button>
+
+  <div class="results" id="results"></div>
+</div>
+
+<script>
+// Platform tag toggles
+document.querySelectorAll('.platform-tag').forEach(tag => {
+  tag.addEventListener('click', () => {
+    const cb = tag.querySelector('input');
+    cb.checked = !cb.checked;
+    tag.classList.toggle('active', cb.checked);
+  });
+});
+
+async function fetchTranscript() {
+  const url = document.getElementById('ytUrl').value.trim();
+  const status = document.getElementById('ytStatus');
+  if (!url) { status.textContent = 'Enter a YouTube URL'; return; }
+  
+  status.textContent = '⏳ Fetching transcript...';
+  try {
+    const res = await fetch('/api/fetch-transcript', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    const data = await res.json();
+    if (data.error) { status.textContent = '❌ ' + data.error; return; }
+    document.getElementById('inputText').value = data.transcript;
+    status.textContent = `✅ Fetched ${data.lines} caption lines (${data.transcript.length} chars)`;
+  } catch (e) {
+    status.textContent = '❌ ' + e.message;
+  }
+}
+
+async function generate() {
+  const text = document.getElementById('inputText').value.trim();
+  const btn = document.getElementById('generateBtn');
+  const resultsDiv = document.getElementById('results');
+
+  if (text.length < 50) {
+    resultsDiv.innerHTML = '<div class="status error">Content must be at least 50 characters.</div>';
+    return;
+  }
+
+  const platforms = [...document.querySelectorAll('.platform-tag input:checked')].map(cb => cb.value);
+  if (platforms.length === 0) {
+    resultsDiv.innerHTML = '<div class="status error">Select at least one platform.</div>';
+    return;
+  }
+
+  const tone = document.getElementById('tone').value;
+  const provider = document.getElementById('provider').value;
+  const apiKey = document.getElementById('apiKey').value.trim();
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+  resultsDiv.innerHTML = '<div class="status"><div class="spinner"></div><br>Generating content across ' + platforms.length + ' platform(s)... This takes 15-30 seconds.</div>';
+
+  try {
+    // Split: calendar goes to separate endpoint
+    const calendarRequested = platforms.includes('calendar');
+    const regularPlatforms = platforms.filter(p => p !== 'calendar');
+    
+    const promises = [];
+    if (regularPlatforms.length > 0) {
+      promises.push(fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, platforms: regularPlatforms, tone, apiKey: apiKey || undefined, provider })
+      }).then(r => r.json()));
+    } else {
+      promises.push(Promise.resolve({ platforms: {} }));
+    }
+    if (calendarRequested) {
+      promises.push(fetch('/api/calendar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, weeks: 4, apiKey: apiKey || undefined, provider })
+      }).then(r => r.json()));
+    }
+    
+    const results = await Promise.all(promises);
+    const data = results[0];
+    if (data.error) {
+      resultsDiv.innerHTML = `<div class="status error">❌ ${data.error}</div>`;
+      return;
+    }
+    if (calendarRequested && results[1]) {
+      if (results[1].error) {
+        data.platforms.calendar = { name: '📅 30-Day Content Calendar', content: 'Error: ' + results[1].error };
+      } else {
+        data.platforms.calendar = { name: '📅 30-Day Content Calendar', content: results[1].calendar };
+      }
+    }
+
+    let html = '';
+    for (const [key, val] of Object.entries(data.platforms)) {
+      const id = 'result-' + key;
+      html += `
+        <div class="result-card">
+          <div class="result-header">
+            <h3>${val.name}</h3>
+            <button class="copy-btn" onclick="copyResult('${id}')">📋 Copy</button>
+          </div>
+          <div class="result-body" id="${id}">${escapeHtml(val.content)}</div>
+        </div>`;
+    }
+    html += `<div style="text-align:center; color: var(--text2); font-size: 0.85rem; margin-top: 1rem;">Generated ${new Date(data.generated).toLocaleString()} • ${data.inputLength} chars processed • Tone: ${data.tone}</div>`;
+    resultsDiv.innerHTML = html;
+  } catch (e) {
+    resultsDiv.innerHTML = `<div class="status error">❌ ${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Generate Content';
+  }
+}
+
+function copyResult(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const btn = el.parentElement.querySelector('.copy-btn');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => btn.textContent = '📋 Copy', 2000);
+  });
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+</script>
+</body>
+</html>

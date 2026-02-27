@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContentFlow — Turn One Piece of Content Into a Week of Posts</title>
+<meta name="description" content="AI-powered content repurposing for creators, coaches, and thought leaders. Turn YouTube videos, podcasts, and essays into Twitter threads, LinkedIn posts, newsletters, and more.">
+<meta property="og:title" content="ContentFlow — AI Content Repurposer for Creators">
+<meta property="og:description" content="Turn one piece of content into a week of social media posts. Built for spiritual teachers, coaches, and thought leaders.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ContentFlow — AI Content Repurposer">
+<meta name="twitter:description" content="Turn one piece of content into a week of social media posts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080d;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --text: #eeeef5;
+    --text2: #8888aa;
+    --accent: #6c5ce7;
+    --accent2: #a29bfe;
+    --accent-glow: rgba(108,92,231,0.3);
+    --green: #00b894;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+  a { color: var(--accent2); text-decoration: none; }
+
+  /* Hero */
+  .hero {
+    min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 4rem 2rem; position: relative;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px; background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .badge { display: inline-block; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 0.4rem 1rem; font-size: 0.85rem; color: var(--accent2); margin-bottom: 1.5rem; }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; line-height: 1.1; max-width: 800px; margin-bottom: 1.5rem; }
+  .hero h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { font-size: 1.25rem; color: var(--text2); max-width: 600px; line-height: 1.6; margin-bottom: 2.5rem; }
+
+  /* CTA */
+  .cta-group { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent); color: white; border: none; border-radius: 10px;
+    padding: 1rem 2rem; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; font-family: inherit;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 20px var(--accent-glow); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 2rem; font-size: 1.1rem; font-weight: 500; cursor: pointer;
+    transition: all 0.2s; font-family: inherit;
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  /* Social Proof */
+  .proof { text-align: center; padding: 2rem; color: var(--text2); font-size: 0.9rem; }
+
+  /* How It Works */
+  .section { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem; }
+  .section-title { text-align: center; font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .section-sub { text-align: center; color: var(--text2); font-size: 1.1rem; margin-bottom: 3rem; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; transition: border-color 0.3s; }
+  .step:hover { border-color: var(--accent); }
+  .step-num { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: rgba(108,92,231,0.15); color: var(--accent2); font-weight: 700; font-size: 1.1rem; margin-bottom: 1rem; }
+  .step h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .step p { color: var(--text2); line-height: 1.6; font-size: 0.95rem; }
+
+  /* Platforms Output */
+  .platforms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+  .platform-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; text-align: center; }
+  .platform-card .icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .platform-card h3 { font-size: 1rem; margin-bottom: 0.4rem; }
+  .platform-card p { color: var(--text2); font-size: 0.85rem; }
+
+  /* Pricing */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 800px; margin: 0 auto; }
+  .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; position: relative; }
+  .price-card.featured { border-color: var(--accent); }
+  .price-card.featured::before { content: 'MOST POPULAR'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; font-size: 0.7rem; font-weight: 700; padding: 0.3rem 1rem; border-radius: 20px; letter-spacing: 0.05em; }
+  .price-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+  .price-card .price { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .price-card .price span { font-size: 1rem; color: var(--text2); font-weight: 400; }
+  .price-card .desc { color: var(--text2); margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .price-card ul { list-style: none; margin-bottom: 2rem; }
+  .price-card li { padding: 0.4rem 0; font-size: 0.9rem; color: var(--text2); }
+  .price-card li::before { content: '✓ '; color: var(--green); font-weight: 700; }
+
+  /* Built For */
+  .audience-tags { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 2rem; }
+  .audience-tag { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 0.6rem 1.2rem; font-size: 0.9rem; }
+
+  /* Waitlist */
+  .waitlist { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 3rem; text-align: center; max-width: 600px; margin: 4rem auto; }
+  .waitlist h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .waitlist p { color: var(--text2); margin-bottom: 1.5rem; }
+  .waitlist-form { display: flex; gap: 0.5rem; }
+  .waitlist-form input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; color: var(--text); font-size: 1rem; font-family: inherit; }
+  .waitlist-form input:focus { outline: none; border-color: var(--accent); }
+  .waitlist-form button { background: var(--accent); color: white; border: none; border-radius: 10px; padding: 0.9rem 1.5rem; font-size: 1rem; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .waitlist-form button:hover { background: var(--accent2); }
+  #waitlistMsg { margin-top: 0.75rem; font-size: 0.9rem; }
+
+  /* Footer */
+  footer { text-align: center; padding: 3rem 2rem; color: var(--text2); font-size: 0.85rem; border-top: 1px solid var(--border); }
+
+  @media (max-width: 600px) {
+    .waitlist-form { flex-direction: column; }
+    .cta-group { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="badge">✦ Built for creators who teach, not just post</div>
+  <h1>Turn one piece of content into <span>a week of posts</span></h1>
+  <p>Paste a YouTube video, podcast transcript, or essay. Get back Twitter threads, LinkedIn posts, newsletters, and shareable quotes — all in your voice.</p>
+  <div class="cta-group">
+    <a href="/"><button class="btn-primary">✨ Try It Free</button></a>
+    <button class="btn-secondary" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Join the Waitlist</button>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section">
+  <h2 class="section-title">How it works</h2>
+  <p class="section-sub">Three steps. Two minutes. A week of content.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Paste or Import</h3>
+      <p>Drop in a YouTube URL, podcast transcript, blog post, talk notes, or any long-form content. We'll extract what matters.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Choose Your Platforms</h3>
+      <p>Select where you want to show up — Twitter, LinkedIn, email newsletter, or all of them. Pick a tone that matches your voice.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Get Ready-to-Post Content</h3>
+      <p>Receive polished, platform-optimized content you can copy, tweak, and publish immediately. No more staring at blank screens.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Output Platforms -->
+<section class="section">
+  <h2 class="section-title">One input, many outputs</h2>
+  <p class="section-sub">Every platform has its own language. We speak all of them.</p>
+  <div class="platforms-grid">
+    <div class="platform-card">
+      <div class="icon">🐦</div>
+      <h3>Twitter/X Threads</h3>
+      <p>Hook-first threads with engagement-optimized structure</p>
+    </div>
+    <div class="platform-card">
+      <div class="icon">💼</div>
+      <h3>LinkedIn Posts</h3>
+      <p>Professional thought leadership with story-driven hooks</p>
+    </div>
+    <div class="platform-card">
+      <div class="icon">📧</div>
+      <h3>Newsletters</h3>
+      <p>Full email drafts with subject lines and CTAs</p>
+    </div>
+    <div class="platform-card">
+      <div class="icon">💎</div>
+      <h3>Quotes & Hooks</h3>
+      <p>Shareable wisdom bites and scroll-stopping openers</p>
+    </div>
+  </div>
+</section>
+
+<!-- Built For -->
+<section class="section">
+  <h2 class="section-title">Built for people who teach, not just post</h2>
+  <p class="section-sub">If you spend hours creating one great talk or essay, only to watch it disappear — this is for you.</p>
+  <div class="audience-tags">
+    <div class="audience-tag">🧘 Spiritual Teachers</div>
+    <div class="audience-tag">🎙️ Podcast Hosts</div>
+    <div class="audience-tag">📚 Authors & Writers</div>
+    <div class="audience-tag">🧠 Coaches & Consultants</div>
+    <div class="audience-tag">🎓 Course Creators</div>
+    <div class="audience-tag">🌿 Wellness Leaders</div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="section">
+  <h2 class="section-title">Simple pricing</h2>
+  <p class="section-sub">Start free. Upgrade when it's making you money.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <h3>Free</h3>
+      <div class="price">$0</div>
+      <div class="desc">Try it out, no card required</div>
+      <ul>
+        <li>3 repurposes per month</li>
+        <li>All 4 output platforms</li>
+        <li>YouTube transcript import</li>
+        <li>Explorer tone</li>
+      </ul>
+      <a href="/"><button class="btn-primary" style="width:100%">Get Started</button></a>
+    </div>
+    <div class="price-card featured">
+      <h3>Creator</h3>
+      <div class="price">$29<span>/mo</span></div>
+      <div class="desc">For creators who post consistently</div>
+      <ul>
+        <li>Unlimited repurposes</li>
+        <li>All 4 output platforms</li>
+        <li>All tone presets + custom</li>
+        <li>Bring your own API key option</li>
+        <li>Priority processing</li>
+        <li>Export to Markdown/JSON</li>
+      </ul>
+      <button class="btn-primary" style="width:100%" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Join Waitlist</button>
+    </div>
+  </div>
+</section>
+
+<!-- Waitlist -->
+<section class="section" id="waitlist">
+  <div class="waitlist">
+    <h2>Get early access</h2>
+    <p>We're launching soon. Drop your email and be first in line — early users get the Creator plan free for 3 months.</p>
+    <form class="waitlist-form" onsubmit="joinWaitlist(event)">
+      <input type="email" id="waitlistEmail" placeholder="you@example.com" required>
+      <button type="submit">Join Waitlist</button>
+    </form>
+    <div id="waitlistMsg"></div>
+  </div>
+</section>
+
+<footer>
+  <p>ContentFlow ✦ Built by <a href="#">Ran David Amar</a></p>
+  <p style="margin-top: 0.5rem;">Helping creators turn wisdom into reach.</p>
+</footer>
+
+<script>
+async function joinWaitlist(e) {
+  e.preventDefault();
+  const email = document.getElementById('waitlistEmail').value.trim();
+  const msg = document.getElementById('waitlistMsg');
+  if (!email) return;
+  
+  try {
+    const res = await fetch('/api/waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      msg.style.color = '#00b894';
+      msg.textContent = '🎉 You\'re on the list! We\'ll be in touch soon.';
+      document.getElementById('waitlistEmail').value = '';
+    } else {
+      msg.style.color = '#e17055';
+      msg.textContent = data.error || 'Something went wrong.';
+    }
+  } catch (err) {
+    msg.style.color = '#e17055';
+    msg.textContent = 'Network error. Try again.';
+  }
+}
+</script>
+</body>
+</html>
